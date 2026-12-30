@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quarry — a SQL engine in the page</title>
+<meta name="description" content="A SQL parser, planner and executor written in plain JavaScript, running real queries over two World Bank tables and showing the plan it executed.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="kicker">Parse · plan · execute, all in this tab</p>
+    <h1>Quarry</h1>
+    <p class="lede">A small SQL engine written from scratch: a tokenizer, a recursive-descent parser and an executor that runs the query over two tables from the World Bank. Under the results it shows the plan it actually executed, step by step, with the row count at each one.</p>
+    <p class="headline" id="headline">Loading the tables…</p>
+    <p class="source" id="source-line"></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="editor">
+    <label class="label" for="sql">Query</label>
+    <textarea id="sql" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <div class="actions">
+      <button type="button" id="run" class="primary">Run</button>
+      <button type="button" id="csv">Copy results as CSV</button>
+      <span class="hint" id="run-hint">Ctrl or ⌘ + Enter also runs it.</span>
+    </div>
+    <div class="examples" id="examples"></div>
+    <p class="error" id="error" hidden></p>
+  </section>
+
+  <section>
+    <h2>Result <span class="count" id="row-count"></span></h2>
+    <div class="table-scroll"><table class="result" id="result"></table></div>
+    <p class="hint" id="result-hint"></p>
+  </section>
+
+  <section>
+    <h2>The plan it ran</h2>
+    <p class="hint">Every step the engine took, in order, with how many rows went in and how many came out. A join showing 296 in and 3,000 out built 3,000 candidate pairs.</p>
+    <ol class="plan" id="plan"></ol>
+    <p class="hint" id="timing"></p>
+  </section>
+
+  <section>
+    <h2>What is in the tables</h2>
+    <div id="schema"></div>
+  </section>
+
+  <section>
+    <h2>What this engine does and does not do</h2>
+    <ul class="list">
+      <li><b>Supports:</b> SELECT with aliases, DISTINCT, FROM with INNER and LEFT JOIN … ON, WHERE with AND / OR / NOT, comparisons, LIKE with % and _, IN, IS NULL, GROUP BY, HAVING, ORDER BY (a column, an alias, a position or an expression, ASC or DESC), LIMIT, arithmetic with the usual precedence, the functions ROUND, ABS, LOWER, UPPER, LENGTH and COALESCE, and COUNT / SUM / AVG / MIN / MAX including COUNT(DISTINCT …).</li>
+      <li><b>Does not support:</b> subqueries, UNION, window functions, INSERT or UPDATE. It refuses rather than guessing, and the error names what it could not resolve.</li>
+      <li><b>Joins are nested loops.</b> Every left row is compared with every right row, which is why the plan shows the candidate pairs. On 296 countries that is instant; on a million rows it would not be.</li>
+      <li><b>Empty values sort last</b> in both directions, so a NULL can never top a "highest" list.</li>
+      <li><b>Numbers are the newest year the World Bank has</b> for that country and indicator, and the year is a column, so you can always see which year a figure belongs to.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>A project by Sandeep Sagar</p>
+    <p class="hint">Quarry · a hand-written tokenizer, parser and executor in plain JavaScript</p>
+  </div>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
