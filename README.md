@@ -37,6 +37,8 @@ Two tables from the World Bank open data API, fetched 2026-12-30, no key needed:
 
 `indicators` holds population and GDP per capita for each country, using the newest year that has a value, with the year kept as a column so a figure can always be traced to its year. That means a join across the two tables is a real join, not a fixture.
 
+Regions are the Bank's classification, not a geographic one: Afghanistan and Pakistan sit under "Middle East, North Africa, Afghanistan & Pakistan", which is why South Asia holds six countries here.
+
 The Bank's own list also carries its aggregates - "World", "Arab World", the IBRD-only groups - and those are dropped: summing them with real countries would count the same people several times. A test pins that, because the first version of this dataset did exactly that.
 
 ## Tests

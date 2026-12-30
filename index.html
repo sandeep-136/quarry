@@ -57,6 +57,7 @@
       <li><b>Joins are nested loops.</b> Every left row is compared with every right row, which is why the plan shows the candidate pairs. On 296 countries that is instant; on a million rows it would not be.</li>
       <li><b>Empty values sort last</b> in both directions, so a NULL can never top a "highest" list.</li>
       <li><b>Numbers are the newest year the World Bank has</b> for that country and indicator, and the year is a column, so you can always see which year a figure belongs to.</li>
+      <li><b>Regions are the Bank's own classification</b>, not a geographic one: it files Afghanistan and Pakistan under "Middle East, North Africa, Afghanistan &amp; Pakistan", which is why South Asia holds six countries here. The Bank's aggregates ("World", "Arab World", the IBRD-only groups) are dropped from the table, because summing them with real countries would count the same people several times.</li>
     </ul>
   </section>
 </main>
