@@ -160,7 +160,9 @@ async function copyCsv() {
 }
 
 async function init() {
-  const response = await fetch('data/tables.json');
+  // revalidate rather than trust the 10-minute cache GitHub Pages sets: a rebuilt
+  // dataset must show up on the next load, not ten minutes later
+  const response = await fetch('data/tables.json', { cache: 'no-cache' });
   if (!response.ok) {
     setError(`Could not load the tables (${response.status}).`);
     return;
