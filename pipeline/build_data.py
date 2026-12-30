@@ -41,7 +41,10 @@ def main():
     for row in raw_countries:
         region = (row.get("region") or {}).get("value", "").strip()
         income = (row.get("incomeLevel") or {}).get("value", "").strip()
-        if not region:
+        # the Bank's list also carries its own aggregates ("World", "Arab World",
+        # "IBRD-only countries"). They have a region called Aggregates; summing them
+        # with real countries would count the same people several times.
+        if not region or region.lower() == "aggregates":
             continue
         countries.append({
             "code": row["id"],
@@ -57,9 +60,12 @@ def main():
     for code, label in INDICATORS.items():
         values[label] = latest_values(os.path.join(RAW, f"{code}.json"))
 
+    known = {row["code"] for row in countries}
     indicators = []
     for label in INDICATORS.values():
         for country, (year, value) in values[label].items():
+            if country not in known:
+                continue
             indicators.append({
                 "country_code": country,
                 "indicator": label,

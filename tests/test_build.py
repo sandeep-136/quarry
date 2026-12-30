@@ -86,6 +86,13 @@ class ShippedData(unittest.TestCase):
             self.assertLess(row["year"], 2030)
             self.assertIn(row["indicator"], {"population", "gdp_per_capita"})
 
+    def test_the_banks_own_aggregates_are_left_out(self):
+        # "World", "Arab World" and the IBRD-only groups are rows in the Bank's own
+        # list; summing them with real countries would count people several times
+        regions = {row["region"] for row in self.tables["countries"]["rows"]}
+        self.assertNotIn("Aggregates", regions)
+        self.assertNotIn("World", {row["name"] for row in self.tables["countries"]["rows"]})
+
     def test_the_two_indicators_are_both_present(self):
         seen = {row["indicator"] for row in self.tables["indicators"]["rows"]}
         self.assertEqual(seen, {"population", "gdp_per_capita"})

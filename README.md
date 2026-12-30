@@ -32,10 +32,12 @@ Two tables from the World Bank open data API, fetched 2026-12-30, no key needed:
 
 | Table | Rows | Columns |
 | --- | --- | --- |
-| `countries` | 296 | code, name, region, income, capital, lat, lon |
-| `indicators` | 514 | country_code, indicator, year, value |
+| `countries` | 217 | code, name, region, income, capital, lat, lon |
+| `indicators` | 426 | country_code, indicator, year, value |
 
 `indicators` holds population and GDP per capita for each country, using the newest year that has a value, with the year kept as a column so a figure can always be traced to its year. That means a join across the two tables is a real join, not a fixture.
+
+The Bank's own list also carries its aggregates - "World", "Arab World", the IBRD-only groups - and those are dropped: summing them with real countries would count the same people several times. A test pins that, because the first version of this dataset did exactly that.
 
 ## Tests
 
@@ -43,7 +45,7 @@ Two tables from the World Bank open data API, fetched 2026-12-30, no key needed:
 
 - **36 on the parser and engine** against a six-row fixture whose every number can be checked by hand: tokenizing quoted strings and comments, the parse errors and their messages, AND binding tighter than OR, LIKE wildcards, IN, IS NULL, a comparison against null never matching, count / sum / avg / min / max, count skipping nulls, grouping, HAVING, the bare-column-beside-an-aggregate refusal, inner and left joins (including the unmatched left rows), ambiguous and unknown columns, ORDER BY by position and by alias, nulls sorting last, DISTINCT, LIMIT, arithmetic precedence, division by zero returning empty rather than Infinity, the scalar functions, an unknown function naming the ones that exist, and the plan recording the right row counts at every step.
 - **5 on the CSV writer**: formula-leading cells defused with a leading quote, quotes and commas and newlines escaped, empty values, and a whole table round-tripped.
-- **11 on the dataset**: the newest-year rule, nulls skipped even in the newest year, a zero counting as a value, rows without a country ignored, and the shipped file checked for its declared columns, its declared row counts, unique country codes, indicator rows that all belong to a real country, and plausible years.
+- **12 on the dataset**: the newest-year rule, nulls skipped even in the newest year, a zero counting as a value, rows without a country ignored, and the shipped file checked for its declared columns, its declared row counts, unique country codes, indicator rows that all belong to a real country, plausible years, and the Bank's aggregates excluded.
 
 ## Run it
 
